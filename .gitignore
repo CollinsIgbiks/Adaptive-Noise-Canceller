@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+build/
+dist/
+
+# C++ (Milestone 2)
+cpp/build/
+cmake-build-*/
+
+# Datasets are never committed (see README)
+data/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
