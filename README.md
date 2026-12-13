@@ -9,11 +9,17 @@ browser demo.
 
 ## Quick start
 
-```bash
+Windows (PowerShell):
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
 pip install -e "python[test,plot]"
 pytest              # fast tests (also run in CI)
 pytest -m slow      # full R = 100 bench runs
 ```
+
+Linux / macOS: the same, but activate with `source .venv/bin/activate`.
 
 ## Usage
 
