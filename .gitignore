@@ -13,7 +13,7 @@ cpp/build/
 cmake-build-*/
 
 # Datasets are never committed (see README)
-data/
+/data/
 
 # Editors / OS
 .vscode/

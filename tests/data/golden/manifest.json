@@ -1,0 +1,97 @@
+{
+  "format": "npy v1.0, little-endian float64, 1-D, C order",
+  "generated_by": "scripts/make_golden.py",
+  "numpy_version": "2.5.5",
+  "conventions": {
+    "arguments": "process(d, x): primary d first, reference x second",
+    "regressor": "newest first: u = [x[n], x[n-1], ..., x[n-L+1]], zeros before the start",
+    "error": "a-priori: y = w.u with weights before the update, e = d - y, then update",
+    "initial_state": "zero weights; RLS P(0) = I / delta",
+    "rls_update": "k = P u / (lam + u'P u); w += k e; P = (P - k (P u)') / lam; P = (P + P') / 2",
+    "nlms_update": "w += mu * e / (eps + u.u) * u",
+    "lms_update": "w += mu * e * u"
+  },
+  "tolerance": {
+    "float64": "max |out_cpp - out_np| <= 1e-9 * max|d|, every sample",
+    "float32": "metrics only (steady-state misalignment within 0.5 dB, convergence time within 10%)"
+  },
+  "signals": {
+    "white": {
+      "description": "case A: white reference, plant h, noise at -40 dB",
+      "seed": 2026,
+      "n_samples": 2000,
+      "d": "white_d.npy",
+      "x": "white_x.npy"
+    },
+    "coloured": {
+      "description": "case D: AR(1) reference a = 0.9, plant h",
+      "seed": 2026,
+      "n_samples": 2000,
+      "d": "coloured_d.npy",
+      "x": "coloured_x.npy"
+    }
+  },
+  "filters": {
+    "lms": {
+      "class": "LMS",
+      "n_taps": 32,
+      "mu": 0.005
+    },
+    "nlms": {
+      "class": "NLMS",
+      "n_taps": 32,
+      "mu": 0.5,
+      "eps": 1e-08
+    },
+    "rls": {
+      "class": "RLS",
+      "n_taps": 32,
+      "lam": 0.999,
+      "delta": 0.01
+    }
+  },
+  "cases": [
+    {
+      "signal": "white",
+      "filter": "lms",
+      "e": "white_lms_e.npy",
+      "y": "white_lms_y.npy",
+      "w_final": "white_lms_w.npy"
+    },
+    {
+      "signal": "white",
+      "filter": "nlms",
+      "e": "white_nlms_e.npy",
+      "y": "white_nlms_y.npy",
+      "w_final": "white_nlms_w.npy"
+    },
+    {
+      "signal": "white",
+      "filter": "rls",
+      "e": "white_rls_e.npy",
+      "y": "white_rls_y.npy",
+      "w_final": "white_rls_w.npy"
+    },
+    {
+      "signal": "coloured",
+      "filter": "lms",
+      "e": "coloured_lms_e.npy",
+      "y": "coloured_lms_y.npy",
+      "w_final": "coloured_lms_w.npy"
+    },
+    {
+      "signal": "coloured",
+      "filter": "nlms",
+      "e": "coloured_nlms_e.npy",
+      "y": "coloured_nlms_y.npy",
+      "w_final": "coloured_nlms_w.npy"
+    },
+    {
+      "signal": "coloured",
+      "filter": "rls",
+      "e": "coloured_rls_e.npy",
+      "y": "coloured_rls_y.npy",
+      "w_final": "coloured_rls_w.npy"
+    }
+  ]
+}
