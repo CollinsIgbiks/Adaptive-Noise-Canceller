@@ -5,7 +5,10 @@ LMS, NLMS and RLS with a synthetic test bench, followed by a real-time-safe
 C++17 core, an evaluation harness, an active noise control simulator and a
 browser demo.
 
-**Status:** Milestone 1 (Python reference) in progress.
+**Status:** Milestone 1 (Python reference and test bench) complete. See the
+[Milestone 1 report](docs/milestone1.md) and [results table](docs/bench_results.md).
+
+![Learning curves, case A](docs/figures/a_learning_curves.png)
 
 ## Quick start
 
