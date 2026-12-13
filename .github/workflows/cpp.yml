@@ -1,0 +1,43 @@
+name: cpp
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  cpp:
+    # Check names reported to GitHub: "cpp (ubuntu-gcc)", "cpp (ubuntu-clang)",
+    # "cpp (windows-msvc)". They are required checks on main: don't rename.
+    name: cpp (${{ matrix.config }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - config: ubuntu-gcc
+            os: ubuntu-latest
+            cxx: g++
+          - config: ubuntu-clang
+            os: ubuntu-latest
+            cxx: clang++
+          - config: windows-msvc
+            os: windows-latest
+            cxx: ""
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        shell: bash
+        run: |
+          if [ -n "${{ matrix.cxx }}" ]; then
+            export CXX=${{ matrix.cxx }}
+          fi
+          cmake -S cpp -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Test
+        run: ctest --test-dir build -C Release --output-on-failure
