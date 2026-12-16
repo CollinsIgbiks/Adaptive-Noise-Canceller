@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.20)  # 3.19+ needed for string(JSON) in step 2
+cmake_minimum_required(VERSION 3.20...3.31)  # 3.19+ for string(JSON); policies up to 3.31
 
 project(anc_core
     VERSION 0.2.0

@@ -14,8 +14,21 @@ FetchContent_MakeAvailable(googletest)
 
 include(GoogleTest)
 
+# Golden vectors: generate golden_params.hpp from the manifest (single source of truth).
+include(${PROJECT_SOURCE_DIR}/cmake/GoldenParams.cmake)
+cmake_path(ABSOLUTE_PATH PROJECT_SOURCE_DIR NORMALIZE OUTPUT_VARIABLE _repo_cpp)
+cmake_path(GET _repo_cpp PARENT_PATH _repo_root)
+anc_generate_golden_params(
+    "${_repo_root}/tests/data/golden/manifest.json"
+    "${CMAKE_CURRENT_BINARY_DIR}/generated/golden_params.hpp")
+
 add_executable(anc_tests
+    npy.cpp
+    test_npy.cpp
     test_version.cpp)
+target_include_directories(anc_tests PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}
+    ${CMAKE_CURRENT_BINARY_DIR}/generated)
 target_link_libraries(anc_tests PRIVATE
     anc::core
     anc_warnings
