@@ -175,11 +175,7 @@ std::size_t taps_for(const std::string& filter) {
     throw std::invalid_argument("unknown filter in manifest: " + filter);
 }
 
-const anc::golden::Signal& signal_named(const char* name) {
-    for (const auto& s : anc::golden::kSignals)
-        if (std::strcmp(name, s.name) == 0) return s;
-    throw std::invalid_argument(std::string("case refers to unknown signal: ") + name);
-}
+
 
 bool all_finite(const std::vector<double>& v) {
     for (double x : v)
@@ -202,7 +198,7 @@ TEST(GoldenFiles, SignalsLoadWithManifestLength) {
 TEST(GoldenFiles, CasesLoadAndSatisfyEPlusYEqualsD) {
     for (const auto& c : anc::golden::kCases) {
         SCOPED_TRACE(std::string(c.signal) + "/" + c.filter);
-        const auto& s = signal_named(c.signal);
+        const auto& s = anc::golden::signal_named(c.signal);
         const auto d = anc::golden::load(s.d);
         const auto e = anc::golden::load(c.e);
         const auto y = anc::golden::load(c.y);
