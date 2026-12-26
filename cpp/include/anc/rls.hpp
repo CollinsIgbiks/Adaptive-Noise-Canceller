@@ -68,12 +68,16 @@ private:
         T* Pu = Pu_.data();
         T* k = k_.data();
 
-        // Pu = P u
-        for (std::size_t i = 0; i < L; ++i) {
-            const T* row = P + i * L;
-            T acc = T(0);
-            for (std::size_t j = 0; j < L; ++j) acc += row[j] * u[j];
-            Pu[i] = acc;
+        // P is exactly symmetric, so every loop below can walk along rows. That
+        // is contiguous memory, which the compiler can vectorize.
+
+        // Pu = P u, summed row by row (same additions in the same order as the
+        // dot products P[i] . u).
+        for (std::size_t i = 0; i < L; ++i) Pu[i] = T(0);
+        for (std::size_t j = 0; j < L; ++j) {
+            const T* row = P + j * L;
+            const T uj = u[j];
+            for (std::size_t i = 0; i < L; ++i) Pu[i] += row[i] * uj;
         }
         // k = Pu / (lam + u' Pu)
         T uPu = T(0);
@@ -82,18 +86,17 @@ private:
         for (std::size_t i = 0; i < L; ++i) k[i] = Pu[i] / denom;
         // w += k e
         for (std::size_t i = 0; i < L; ++i) w[i] += k[i] * e;
-        // P = (P - k Pu') / lam, then P = (P + P') / 2. Fused over the upper
-        // triangle: each element gets exactly the reference's operations.
+        // P = (P - k Pu') / lam, then P = (P + P') / 2, in one pass. Elements
+        // (i, j) and (j, i) get the same two terms a and b, swapped, so the
+        // result is exactly symmetric and equal to the reference's operations.
         for (std::size_t i = 0; i < L; ++i) {
             T* Pi = P + i * L;
-            Pi[i] = (Pi[i] - k[i] * Pu[i]) / lam_;  // diagonal: 0.5 * (a + a) == a
-            for (std::size_t j = i + 1; j < L; ++j) {
-                T* Pj = P + j * L;
-                const T a = (Pi[j] - k[i] * Pu[j]) / lam_;
-                const T b = (Pj[i] - k[j] * Pu[i]) / lam_;
-                const T s = T(0.5) * (a + b);
-                Pi[j] = s;
-                Pj[i] = s;
+            const T ki = k[i];
+            const T Pui = Pu[i];
+            for (std::size_t j = 0; j < L; ++j) {
+                const T a = (Pi[j] - ki * Pu[j]) / lam_;
+                const T b = (Pi[j] - k[j] * Pui) / lam_;
+                Pi[j] = T(0.5) * (a + b);
             }
         }
         if (regularize_) add_regularization();
@@ -108,11 +111,9 @@ private:
         for (std::size_t i = 0; i < L; ++i) q[i] = P[m * L + i];
         const T g = reg_ / (T(1) + reg_ * q[m]);
         for (std::size_t i = 0; i < L; ++i) {
-            for (std::size_t j = i; j < L; ++j) {
-                const T s = P[i * L + j] - g * (q[i] * q[j]);
-                P[i * L + j] = s;
-                P[j * L + i] = s;
-            }
+            T* Pi = P + i * L;
+            const T qi = q[i];
+            for (std::size_t j = 0; j < L; ++j) Pi[j] -= g * (qi * q[j]);
         }
     }
 

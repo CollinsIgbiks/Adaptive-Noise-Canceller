@@ -9,6 +9,7 @@ project(anc_core
 # Options
 # ---------------------------------------------------------------------------
 option(ANC_BUILD_TESTS "Build the GoogleTest suite" ON)
+option(ANC_BUILD_BENCHMARK "Build the CPU benchmark (anc_benchmark)" OFF)
 option(ANC_STRICT_FP
     "Disable FMA contraction so results match across compilers (tests/CI)" ON)
 
@@ -55,4 +56,16 @@ target_link_libraries(anc_core
 if(ANC_BUILD_TESTS)
     enable_testing()
     add_subdirectory(tests)
+endif()
+
+
+# ---------------------------------------------------------------------------
+# Benchmark
+# ---------------------------------------------------------------------------
+if(ANC_BUILD_BENCHMARK)
+    add_executable(anc_benchmark benchmark/bench_filters.cpp)
+    target_link_libraries(anc_benchmark PRIVATE anc::core anc_warnings)
+    if(ANC_BUILD_TESTS)
+        add_test(NAME benchmark_runs COMMAND anc_benchmark --quick)
+    endif()
 endif()
