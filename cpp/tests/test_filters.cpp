@@ -1,4 +1,4 @@
-// Tests for LMS and NLMS: golden vectors (float64) and the streaming API.
+// Tests shared by all filters: golden vectors (float64) and the streaming API.
 
 #include <algorithm>
 #include <cmath>
@@ -15,12 +15,16 @@
 #include <gtest/gtest.h>
 
 #include "anc/lms.hpp"
+#include "anc/rls.hpp"
+#include "filter_types.hpp"
 #include "golden.hpp"
 
 namespace {
 
 using anc::LMS;
 using anc::NLMS;
+using anc::RLS;
+using anc::test::Maker;
 
 // ---------------------------------------------------------------------------
 // Golden vectors: C++ float64 vs NumPy reference
@@ -31,13 +35,17 @@ void check_golden(const char* filter_name) {
         if (std::strcmp(c.filter, filter_name) != 0) continue;
         ++found;
         SCOPED_TRACE(std::string(c.signal) + "/" + c.filter);
-        anc::golden::Comparison r{};
+        using namespace anc::golden;
+        Comparison r{};
         if (std::strcmp(filter_name, "lms") == 0) {
-            LMS<double> f(anc::golden::kLMS.n_taps, anc::golden::kLMS.mu);
-            r = anc::golden::compare_case(f, c);
+            LMS<double> f(kLMS.n_taps, kLMS.mu);
+            r = compare_case(f, c);
+        } else if (std::strcmp(filter_name, "nlms") == 0) {
+            NLMS<double> f(kNLMS.n_taps, kNLMS.mu, kNLMS.eps);
+            r = compare_case(f, c);
         } else {
-            NLMS<double> f(anc::golden::kNLMS.n_taps, anc::golden::kNLMS.mu, anc::golden::kNLMS.eps);
-            r = anc::golden::compare_case(f, c);
+            RLS<double> f(kRLS.n_taps, kRLS.lam, kRLS.delta);
+            r = compare_case(f, c);
         }
         std::cout << "[golden] " << c.signal << "/" << c.filter << ": max|de|/max|d| = "
                   << r.err_e / r.max_d << ", max|dy|/max|d| = " << r.err_y / r.max_d
@@ -51,17 +59,11 @@ void check_golden(const char* filter_name) {
 
 TEST(Golden, LMSMatchesReference) { check_golden("lms"); }
 TEST(Golden, NLMSMatchesReference) { check_golden("nlms"); }
+TEST(Golden, RLSMatchesReference) { check_golden("rls"); }
 
 // ---------------------------------------------------------------------------
-// Streaming API: the same checks for both filters and both scalar types
+// Streaming API: the same checks for every filter and both scalar types
 // ---------------------------------------------------------------------------
-template <typename F> struct Maker;
-template <typename T> struct Maker<LMS<T>> {
-    static LMS<T> make() { return LMS<T>(32, T(0.005)); }
-};
-template <typename T> struct Maker<NLMS<T>> {
-    static NLMS<T> make() { return NLMS<T>(32, T(0.5), T(1e-8)); }
-};
 
 template <typename T>
 struct Signals {
@@ -107,17 +109,7 @@ protected:
     }
 };
 
-using FilterTypes = ::testing::Types<LMS<double>, NLMS<double>, LMS<float>, NLMS<float>>;
-
-// Readable test names, e.g. StreamingApi/NLMS_float.
-struct FilterName {
-    template <typename F>
-    static std::string GetName(int) {
-        const std::string algo = std::is_same<F, LMS<typename F::value_type>>::value ? "LMS" : "NLMS";
-        return algo + (std::is_same<typename F::value_type, float>::value ? "_float" : "_double");
-    }
-};
-TYPED_TEST_SUITE(StreamingApi, FilterTypes, FilterName);
+TYPED_TEST_SUITE(StreamingApi, anc::test::AllFilterTypes, anc::test::FilterName);
 
 TYPED_TEST(StreamingApi, BlockSizesGiveIdenticalResults) {
     using T = typename TestFixture::Scalar;
@@ -215,7 +207,8 @@ TYPED_TEST(StreamingApi, ConvergesAndStaysFinite) {
 }
 
 // ---------------------------------------------------------------------------
-// Independent naive implementation (plain shift register, no mirrored buffer)
+// Independent naive LMS/NLMS (plain shift register, no mirrored buffer).
+// The RLS counterpart is in test_rls.cpp.
 // ---------------------------------------------------------------------------
 template <typename T>
 std::vector<T> naive(const Signals<T>& s, std::size_t L, bool normalized, T mu, T eps) {
@@ -239,12 +232,16 @@ std::vector<T> naive(const Signals<T>& s, std::size_t L, bool normalized, T mu, 
 
 TYPED_TEST(StreamingApi, MatchesNaiveShiftRegister) {
     using T = typename TestFixture::Scalar;
-    std::vector<T> e0, y0, w0;
-    this->run_blocks(TestFixture::kN, e0, y0, w0);
-    const bool normalized = std::is_same<TypeParam, NLMS<T>>::value;
-    const auto e = normalized ? naive<T>(this->sig_, 32, true, T(0.5), T(1e-8))
-                              : naive<T>(this->sig_, 32, false, T(0.005), T(0));
-    EXPECT_EQ(e, e0);  // same operations in the same order: bit-identical
+    if constexpr (std::is_same<TypeParam, RLS<T>>::value) {
+        GTEST_SKIP() << "RLS: see test_rls.cpp";
+    } else {
+        std::vector<T> e0, y0, w0;
+        this->run_blocks(TestFixture::kN, e0, y0, w0);
+        const bool normalized = std::is_same<TypeParam, NLMS<T>>::value;
+        const auto e = normalized ? naive<T>(this->sig_, 32, true, T(0.5), T(1e-8))
+                                  : naive<T>(this->sig_, 32, false, T(0.005), T(0));
+        EXPECT_EQ(e, e0);  // same operations in the same order: bit-identical
+    }
 }
 
 // ---------------------------------------------------------------------------

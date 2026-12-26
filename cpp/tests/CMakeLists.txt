@@ -24,8 +24,9 @@ anc_generate_golden_params(
 
 add_executable(anc_tests
     npy.cpp
-    test_lms.cpp
+    test_filters.cpp
     test_npy.cpp
+    test_rls.cpp
     test_version.cpp)
 target_include_directories(anc_tests PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}

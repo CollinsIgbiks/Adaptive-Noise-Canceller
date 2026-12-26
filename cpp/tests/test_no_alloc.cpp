@@ -12,13 +12,14 @@
 
 #include "alloc_counter.hpp"
 #include "anc/lms.hpp"
-
+#include "anc/rls.hpp"
+#include "filter_types.hpp"
 namespace {
 
 using anc::LMS;
 using anc::NLMS;
 using anc::test::AllocationScope;
-
+using anc::test::Maker;
 // Allocated pointers escape here, so the compiler cannot remove the new/delete
 // pairs in the counter self-test (allowed for new-expressions since C++14).
 void* volatile g_sink[8];
@@ -56,14 +57,9 @@ TEST(AllocationCounter, ZeroWhenNothingAllocates) {
 
 // ---------------------------------------------------------------------------
 // Filters: no allocation after construction
-// ---------------------------------------------------------------------------
-template <typename F> struct Maker;
-template <typename T> struct Maker<LMS<T>> {
-    static LMS<T> make() { return LMS<T>(32, T(0.005)); }
-};
-template <typename T> struct Maker<NLMS<T>> {
-    static NLMS<T> make() { return NLMS<T>(32, T(0.5), T(1e-8)); }
-};
+// -------------------------------------------------------------------
+
+
 
 template <typename F>
 class NoAllocation : public ::testing::Test {
@@ -83,7 +79,7 @@ protected:
     }
 };
 
-using FilterTypes = ::testing::Types<LMS<double>, NLMS<double>, LMS<float>, NLMS<float>>;
+TYPED_TEST_SUITE(NoAllocation, anc::test::AllFilterTypes, anc::test::FilterName);
 
 struct FilterName {
     template <typename F>
@@ -92,7 +88,7 @@ struct FilterName {
         return algo + (std::is_same<typename F::value_type, float>::value ? "_float" : "_double");
     }
 };
-TYPED_TEST_SUITE(NoAllocation, FilterTypes, FilterName);
+TYPED_TEST_SUITE(NoAllocation, anc::test::AllFilterTypes, anc::test::FilterName);
 
 TYPED_TEST(NoAllocation, ProcessStepAndReset) {
     using T = typename TestFixture::Scalar;
