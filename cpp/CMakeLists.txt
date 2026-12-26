@@ -36,8 +36,9 @@ endif()
 # Library
 # ---------------------------------------------------------------------------
 add_library(anc_core
-    src/version.cpp
-    src/lms.cpp)
+    src/lms.cpp
+    src/rls.cpp
+    src/version.cpp)
 add_library(anc::core ALIAS anc_core)
 
 target_include_directories(anc_core PUBLIC
