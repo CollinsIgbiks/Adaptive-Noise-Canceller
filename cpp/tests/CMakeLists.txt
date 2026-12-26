@@ -37,3 +37,16 @@ target_link_libraries(anc_tests PRIVATE
 target_compile_definitions(anc_tests PRIVATE ANC_EXPECTED_VERSION="${PROJECT_VERSION}")
 
 gtest_discover_tests(anc_tests DISCOVERY_MODE PRE_TEST)
+
+
+# Real-time safety: separate binary, because it replaces global operator new/delete
+# to count allocations (that must not affect the other tests).
+add_executable(anc_alloc_tests
+    alloc_counter.cpp
+    test_no_alloc.cpp)
+target_link_libraries(anc_alloc_tests PRIVATE
+    anc::core
+    anc_warnings
+    GTest::gtest_main)
+
+gtest_discover_tests(anc_alloc_tests DISCOVERY_MODE PRE_TEST)
