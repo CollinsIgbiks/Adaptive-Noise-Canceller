@@ -34,7 +34,7 @@ jobs:
           if [ -n "${{ matrix.cxx }}" ]; then
             export CXX=${{ matrix.cxx }}
           fi
-          cmake -S cpp -B build -DCMAKE_BUILD_TYPE=Release
+          cmake -S cpp -B build -DCMAKE_BUILD_TYPE=Release -DANC_BUILD_BENCHMARK=ON
 
       - name: Build
         run: cmake --build build --config Release --parallel
