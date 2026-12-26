@@ -119,8 +119,7 @@ TEST(Float32, RLSReportOnGoldenInputs) { check_float32("rls"); }
 // With no excitation, P grows as lambda^-n / delta in every direction:
 // 100 * e^(0.001 n) for lambda = 0.999, delta = 0.01, which exceeds the float
 // maximum (3.4e38) near n = 84,000. (double: near n = 705,000; not run in CI.)
-// If wind-up protection is ever added, this test fails on purpose: update it
-// together with the docs and the decision log.
+// // RLS(..., regularize = true) prevents it: see tests/python/test_rls_windup.py.
 // ---------------------------------------------------------------------------
 bool all_finite(const float* p, std::size_t n) {
     for (std::size_t i = 0; i < n; ++i)

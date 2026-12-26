@@ -42,7 +42,7 @@ Data make_data(std::size_t n, unsigned seed) {
 // ---------------------------------------------------------------------------
 template <typename T>
 std::vector<T> naive_rls(const std::vector<T>& d, const std::vector<T>& x, std::size_t L, T lam,
-                         T delta, std::vector<T>& w_out) {
+                         T delta, std::vector<T>& w_out, bool regularize = false) {
     std::vector<T> w(L, T(0)), u(L, T(0)), P(L * L, T(0)), Pu(L), k(L), Pn(L * L), e(d.size());
     for (std::size_t i = 0; i < L; ++i) P[i * L + i] = T(1) / delta;
     for (std::size_t n = 0; n < d.size(); ++n) {
@@ -66,13 +66,21 @@ std::vector<T> naive_rls(const std::vector<T>& d, const std::vector<T>& x, std::
         for (std::size_t i = 0; i < L; ++i)
             for (std::size_t j = 0; j < L; ++j)
                 P[i * L + j] = T(0.5) * (Pn[i * L + j] + Pn[j * L + i]);
+        if (regularize) {
+            const T c = (T(1) - lam) * delta * static_cast<T>(L);
+            const std::size_t m = n % L;
+            Pn = P;
+            for (std::size_t i = 0; i < L; ++i)
+                for (std::size_t j = 0; j < L; ++j)
+                    P[i * L + j] -= c / (T(1) + c * Pn[m * L + m]) * (Pn[i * L + m] * Pn[j * L + m]);
+        }
     }
     w_out = w;
     return e;
 }
 
 template <typename T>
-void check_against_naive() {
+void check_against_naive(bool regularize) {
     const Data s = make_data(600, 7);
     std::vector<T> d(s.d.size()), x(s.x.size());
     for (std::size_t i = 0; i < d.size(); ++i) {
@@ -80,17 +88,19 @@ void check_against_naive() {
         x[i] = static_cast<T>(s.x[i]);
     }
     std::vector<T> w_ref;
-    const auto e_ref = naive_rls<T>(d, x, 16, T(0.995), T(0.1), w_ref);
+    const auto e_ref = naive_rls<T>(d, x, 16, T(0.995), T(0.1), w_ref, regularize);
 
-    RLS<T> f(16, T(0.995), T(0.1));
+    RLS<T> f(16, T(0.995), T(0.1), regularize);
     std::vector<T> e(d.size());
     f.process(d.data(), x.data(), e.data(), nullptr, d.size());
     EXPECT_EQ(e, e_ref);  // fused upper-triangle update does the same operations
     EXPECT_EQ(std::vector<T>(f.weights(), f.weights() + f.length()), w_ref);
 }
 
-TEST(RLS, MatchesNaiveImplementationDouble) { check_against_naive<double>(); }
-TEST(RLS, MatchesNaiveImplementationFloat) { check_against_naive<float>(); }
+TEST(RLS, MatchesNaiveImplementationDouble) { check_against_naive<double>(false); }
+TEST(RLS, MatchesNaiveImplementationFloat) { check_against_naive<float>(false); }
+TEST(RLS, RegularizedMatchesNaiveImplementationDouble) { check_against_naive<double>(true); }
+TEST(RLS, RegularizedMatchesNaiveImplementationFloat) { check_against_naive<float>(true); }
 
 // ---------------------------------------------------------------------------
 // Exact batch solution: after n samples the RLS weights solve
@@ -203,6 +213,8 @@ TEST(RLS, DefaultsAndAccessors) {
     EXPECT_EQ(f.length(), 32u);
     EXPECT_EQ(f.lam(), 0.999);
     EXPECT_EQ(f.delta(), 0.01);
+    EXPECT_FALSE(f.regularize());
+    EXPECT_TRUE(RLS<double>(32, 0.999, 0.01, true).regularize());
     EXPECT_EQ(f.samples_processed(), 0u);
 }
 

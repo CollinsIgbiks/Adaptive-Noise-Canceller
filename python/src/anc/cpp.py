@@ -147,16 +147,20 @@ class NLMS(AdaptiveFilter):
 class RLS(AdaptiveFilter):
     """Exponentially weighted RLS, ``P(0) = I / delta``.
 
-    Use float64: RLS in float32 is experimental (see ``cpp/include/anc/rls.hpp``).
+    ``regularize=True`` keeps P bounded when the reference is silent or contains
+    only a few tones (see ``anc.reference.RLS``). Use float64: RLS in float32 is
+    experimental (see ``cpp/include/anc/rls.hpp``).
     """
 
     _core_name = "RLS"
 
     def __init__(self, n_taps: int, lam: float = 0.999, delta: float = 0.01,
-                 record_every: Optional[int] = None, *, dtype="float64"):
+                 record_every: Optional[int] = None, *, regularize: bool = False,
+                 dtype="float64"):
         self.lam = float(lam)
         self.delta = float(delta)
-        super().__init__(n_taps, (self.lam, self.delta), record_every, dtype)
+        self.regularize = bool(regularize)
+        super().__init__(n_taps, (self.lam, self.delta, self.regularize), record_every, dtype)
 
     @property
     def inverse_correlation(self) -> np.ndarray:

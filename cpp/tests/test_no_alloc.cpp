@@ -123,7 +123,18 @@ TYPED_TEST(NoAllocation, ThroughBaseClass) {
 
     EXPECT_EQ(allocations, 0u);
 }
+TEST(NoAllocation, RegularizedRLS) {
+    anc::RLS<double> f(32, 0.999, 0.01, true);
+    std::vector<double> d(256, 0.5), x(256, 1.0), e(256);
 
+    AllocationScope scope;
+    f.process(d.data(), x.data(), e.data(), nullptr, d.size());
+    f.step(1.0, 1.0);
+    f.reset();
+    const std::size_t allocations = scope.count();
+
+    EXPECT_EQ(allocations, 0u);
+}
 // Construction is allowed to allocate (all buffers are created there).
 TEST(NoAllocation, ConstructionAllocates) {
     AllocationScope scope;
