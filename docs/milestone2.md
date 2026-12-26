@@ -168,6 +168,11 @@ This matters for long real recordings (Milestone 3) and live audio (Milestone 6)
 is ever added. Candidate fix for Milestone 3, with a NumPy reference first: a trace bound on P,
 gating adaptation on reference power, regularized RLS, or a variable forgetting factor.
 
+**Correction (Milestone 3):** the ~692,000 samples given for double on pure tones is when
+P overflows. The output is ruined much earlier: on mains hum (L = 32, λ = 0.999), P loses
+positive definiteness after about 25,000 samples and cancellation fails by about 28,000.
+`RLS(..., regularize = true)`, added in Milestone 3, prevents this.
+
 ## 7. Carried over
 
 - float32 metric check against the decision-log criteria: Milestone 3 (bindings, ensembles).

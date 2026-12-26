@@ -34,4 +34,4 @@ jobs:
       - name: Install package
         run: pip install -e "python[test]"
       - name: Run tests
-        run: pytest tests/python/test_cpp.py tests/python/test_float32.py tests/python/test_golden.py
+        run: pytest tests/python/test_cpp.py tests/python/test_float32.py tests/python/test_golden.py tests/python/test_rls_windup.py

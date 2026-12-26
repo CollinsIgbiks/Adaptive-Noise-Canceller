@@ -85,7 +85,8 @@ void bind_filters(py::module_& m, const std::string& suffix) {
     bind_common(nlms);
 
     py::class_<RLS> rls(m, ("RLS_" + suffix).c_str());
-    rls.def(py::init<std::size_t, T, T>(), py::arg("n_taps"), py::arg("lam"), py::arg("delta"));
+    rls.def(py::init<std::size_t, T, T, bool>(), py::arg("n_taps"), py::arg("lam"),
+    py::arg("delta"), py::arg("regularize"));
     bind_common(rls);
     rls.def("inverse_correlation", [](const RLS& f) {
         const auto n = static_cast<py::ssize_t>(f.length());
