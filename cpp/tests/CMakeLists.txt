@@ -25,6 +25,7 @@ anc_generate_golden_params(
 add_executable(anc_tests
     npy.cpp
     test_filters.cpp
+    test_float32.cpp
     test_npy.cpp
     test_rls.cpp
     test_version.cpp)
