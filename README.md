@@ -12,7 +12,7 @@ browser demo.
 ![Learning curves, case A](docs/figures/a_learning_curves.png)
 
 ## Quick start
-
+Installing compiles the C++ core, so you need a C++17 compiler (see [C++ core](#c-core)).
 Windows (PowerShell):
 
 ```powershell
@@ -35,7 +35,16 @@ e, y = f.process(d, x)     # d = primary (signal + noise), x = reference (noise)
 w = f.weights              # current weights
 hist = f.weight_history    # recorded weights, one row every 100 samples
 ```
+The C++ filters have the same interface and are much faster for LMS and NLMS:
 
+```python
+from anc.cpp import NLMS
+
+f = NLMS(n_taps=256, mu=0.5, dtype="float32")   # or "float64" (default)
+e, y = f.process(d, x)
+```
+
+After changing C++ code, run `pip install -e "python[test,plot]"` again.
 ## C++ core
 
 `cpp/` holds the C++17 library: `anc::LMS`, `anc::NLMS` and `anc::RLS` for
