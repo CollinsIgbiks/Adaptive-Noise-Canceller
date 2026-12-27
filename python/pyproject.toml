@@ -18,6 +18,11 @@ dependencies = [
 [project.optional-dependencies]
 plot = ["matplotlib>=3.5"]  # Matplotlib license (BSD-style)
 test = ["pytest>=7"]        # MIT
+eval = [                    # evaluation on real speech and noise (docs/datasets.md)
+    "scipy>=1.11",          # BSD-3-Clause
+    "pyroomacoustics>=0.8", # MIT
+    "soundfile>=0.12",      # BSD-3-Clause; bundles libsndfile (LGPL)
+]
 
 [tool.scikit-build]
 wheel.packages = ["src/anc"]

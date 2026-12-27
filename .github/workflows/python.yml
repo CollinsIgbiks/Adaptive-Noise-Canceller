@@ -19,7 +19,7 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install package
-        run: pip install -e "python[test]"
+        run: pip install -e "python[test,eval]"
       - name: Run tests
         run: pytest
 
@@ -32,6 +32,6 @@ jobs:
         with:
           python-version: "3.15"
       - name: Install package
-        run: pip install -e "python[test]"
+        run: pip install -e "python[test,eval]"
       - name: Run tests
         run: pytest
