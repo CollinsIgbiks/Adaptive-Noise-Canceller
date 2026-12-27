@@ -22,6 +22,9 @@ eval = [                    # evaluation on real speech and noise (docs/datasets
     "scipy>=1.11",          # BSD-3-Clause
     "pyroomacoustics>=0.8", # MIT
     "soundfile>=0.12",      # BSD-3-Clause; bundles libsndfile (LGPL)
+    "pystoi>=0.4",          # MIT
+    "pesq>=0.0.4",          # MIT code; the PESQ method itself (ITU-T P.862) is
+                            # patented: fine here, needs a license commercially
 ]
 
 [tool.scikit-build]
