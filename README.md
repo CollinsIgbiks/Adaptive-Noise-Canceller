@@ -5,11 +5,26 @@ LMS, NLMS and RLS with a synthetic test bench, followed by a real-time-safe
 C++17 core, an evaluation harness, an active noise control simulator and a
 browser demo.
 
-**Status:** Milestone 1 (Python reference and test bench) and Milestone 2
-(C++ core) complete. See the [Milestone 1 report](docs/milestone1.md),
-[results table](docs/bench_results.md) and [Milestone 2 report](docs/milestone2.md).
+**Status:** Milestones 1 (Python reference), 2 (C++ core) and 3 (evaluation on real
+speech and noise) complete. Reports: [Milestone 1](docs/milestone1.md),
+[Milestone 2](docs/milestone2.md), [Milestone 3](docs/milestone3.md).
 
-![Learning curves, case A](docs/figures/a_learning_curves.png)
+## Results
+
+96 simulated recordings of real speech in car, washing room, cafeteria and street
+noise, cleaned with 256-tap filters:
+
+| | SNR gain | PESQ | STOI | CPU per sample |
+|---|---|---|---|---|
+| Unprocessed | - | 1.76 | 0.748 | - |
+| LMS | 5.7 dB | 2.02 | 0.849 | 0.26 us |
+| NLMS | 5.5 dB | 2.01 | 0.847 | 0.44 us |
+| **RLS** | **8.9 dB** | **2.31** | **0.902** | 82 us |
+
+![SNR gain by noise and room](docs/figures/comparison_by_noise.png)
+
+What limits the filters, and when they fail: [Milestone 3 report](docs/milestone3.md).
+Speech: LibriSpeech (CC BY 4.0). Noise: DEMAND (CC BY-SA 3.0). [Credits](docs/datasets.md).
 
 ## Quick start
 Installing compiles the C++ core, so you need a C++17 compiler (see [C++ core](#c-core)).
@@ -18,7 +33,7 @@ Windows (PowerShell):
 ```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
-pip install -e "python[test,plot]"
+pip install -e "python[test,plot,eval]"
 pytest              # fast tests (also run in CI)
 pytest -m slow      # full R = 100 bench runs
 ```
